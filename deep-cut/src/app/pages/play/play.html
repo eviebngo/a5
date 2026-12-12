@@ -1,0 +1,266 @@
+<!-- Everything important that changes on screen is also announced here for screen-reader users. -->
+<p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ announcement() }}</p>
+
+@switch (phase()) {
+  @case ('loading') {
+    <div class="container page" role="status">
+      <div class="hero-skel skeleton"></div>
+      <h1 id="page-title" tabindex="-1" class="loading-title">Loading…</h1>
+      <p class="muted">Getting filmographies and cast lists from TMDB.</p>
+    </div>
+  }
+
+  @case ('error') {
+    <div class="container page center">
+      <h1 id="page-title" tabindex="-1">Something went wrong</h1>
+      <p class="muted">{{ error() }}</p>
+      <a class="btn" routerLink="/">Back to home</a>
+    </div>
+  }
+
+  @case ('intro') {
+    @if (topic(); as t) {
+      <!-- Detail-screen layout: full-bleed backdrop that fades into the page. -->
+      <section class="detail">
+        <div class="hero">
+          @if (t.backdrop || t.image) {
+            <img [src]="t.backdrop || t.image" alt="" class="hero-img" [class.portrait]="!t.backdrop" />
+          }
+          <div class="hero-fade"></div>
+          <div class="container hero-top">
+            <a class="icon-btn" routerLink="/" aria-label="Back to home"><app-icon name="back" /></a>
+          </div>
+        </div>
+
+        <div class="container detail-body rise">
+          <div class="title-row">
+            @if (t.image && t.backdrop) {
+              <img class="mini" [class.round]="t.kind === 'person'" [src]="t.image" alt="" />
+            }
+            <div>
+              <h1 id="page-title" tabindex="-1">{{ t.label }}</h1>
+              <ul class="meta">
+                <li>{{ t.kind === 'person' ? 'Filmography' : t.kind === 'movie' ? 'Cast & crew' : 'Genre + decade' }}</li>
+                <li><app-icon name="list" [size]="15" /> 3 per round</li>
+                <li>
+                  <app-icon name="clock" [size]="15" />
+                  {{ timed() ? settings().timerSeconds + 's each' : 'Untimed' }}
+                </li>
+                <li><app-icon name="star" [size]="15" /> Up to 100 per answer</li>
+              </ul>
+            </div>
+          </div>
+
+          <button #introButton class="btn block start" type="button" (click)="start()">
+            <app-icon name="play" [size]="16" [filled]="true" [stroke]="0" /> Start game
+          </button>
+
+          <p class="desc">{{ description() }}</p>
+          <p class="muted small">
+            Need more time? You can change or turn off the timer in <a routerLink="/settings">Settings</a>.
+          </p>
+
+          @if (related().length) {
+            <section class="related" aria-labelledby="related-title">
+              <div class="row-head">
+                <h2 id="related-title">More like this</h2>
+                <a routerLink="/">View all</a>
+              </div>
+              <ul class="scroller">
+                @for (r of related(); track r.query) {
+                  <li><app-poster-card [topic]="r" /></li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      </section>
+    }
+  }
+
+  @case ('prompt') {
+    <section class="container page stage rise" aria-labelledby="prompt-text">
+      <div class="stage-top">
+        <a class="icon-btn" routerLink="/" aria-label="Quit game"><app-icon name="close" /></a>
+        <ol class="progress" aria-label="Progress this round">
+          @for (p of prompts(); track $index) {
+            <li [class.done]="$index < index()" [class.now]="$index === index()" [attr.aria-current]="$index === index() ? 'step' : null">
+              <span class="visually-hidden">Question {{ $index + 1 }}{{ $index < index() ? ', done' : $index === index() ? ', current' : '' }}</span>
+            </li>
+          }
+        </ol>
+        <span class="score-pill">{{ total() }} pts</span>
+      </div>
+
+      @if (timed()) {
+        <app-timer-bar [remaining]="remaining()" [total]="settings().timerSeconds" />
+      }
+
+      <div class="question">
+        <p class="kicker">{{ topic()?.label }} · Round {{ round() }} · {{ index() + 1 }} of {{ prompts().length }}</p>
+        <h1 id="prompt-text" tabindex="-1" class="prompt">{{ current().text }}</h1>
+        @if (current().validCount; as n) {
+          <p class="muted small">{{ n }} possible answers</p>
+        }
+      </div>
+
+      <form class="answer" (ngSubmit)="submit()" autocomplete="off">
+        <div class="combo">
+          <label for="answer" class="visually-hidden">Your answer to: {{ current().text }}</label>
+          <input
+            #answerInput
+            id="answer"
+            name="answer"
+            type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="suggestions"
+            [attr.aria-expanded]="suggestions().length > 0"
+            [attr.aria-activedescendant]="activeSuggestion() >= 0 ? 'sugg-' + activeSuggestion() : null"
+            [(ngModel)]="guess"
+            (ngModelChange)="onType($event)"
+            (keydown)="onKeydown($event)"
+            (blur)="onBlur()"
+            [placeholder]="current().placeholder"
+            [attr.aria-describedby]="hint() ? 'hint combo-help' : 'combo-help'"
+            [attr.aria-invalid]="hint() ? true : null"
+            autocapitalize="words"
+            spellcheck="false"
+          />
+          <span id="combo-help" class="visually-hidden">Suggestions appear as you type. Use up and down arrows to choose one, then press Enter.</span>
+          <ul id="suggestions" role="listbox" class="suggestions" [class.open]="suggestions().length > 0" aria-label="Suggestions">
+            @for (s of suggestions(); track s.id; let i = $index) {
+              <li
+                [id]="'sugg-' + i"
+                role="option"
+                class="sugg"
+                [class.active]="activeSuggestion() === i"
+                [attr.aria-selected]="activeSuggestion() === i"
+                (mousedown)="$event.preventDefault()"
+                (click)="pick(s)"
+              >
+                <span class="sugg-thumb" [class.round]="current().answerKind === 'person'">
+                  @if (s.image) {
+                    <img [src]="s.image" alt="" width="32" height="48" />
+                  }
+                </span>
+                <span class="sugg-text">
+                  <span class="sugg-name">{{ s.name }}</span>
+                  @if (s.detail) {
+                    <span class="sugg-detail">{{ s.detail }}</span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+        <button class="btn" type="submit" [disabled]="checking() || !guess.trim()">
+          {{ checking() ? 'Checking…' : 'Submit' }}
+        </button>
+      </form>
+
+      @if (hint()) {
+        <p id="hint" class="hint">{{ hint() }}</p>
+      }
+      @if (misses().length) {
+        <ul class="misses" aria-label="Wrong guesses so far">
+          @for (m of misses(); track $index) {
+            <li><s>{{ m }}</s></li>
+          }
+        </ul>
+      }
+      <button class="skip" type="button" (click)="skip()"><app-icon name="skip" [size]="16" /> Skip</button>
+    </section>
+  }
+
+  @case ('feedback') {
+    @if (last(); as r) {
+      <section class="container page feedback rise" aria-labelledby="feedback-title">
+        <p class="kicker">Round {{ round() }} · {{ index() + 1 }} of {{ prompts().length }}</p>
+        <h1 id="feedback-title" #feedbackHeading tabindex="-1">
+          @if (r.match) {
+            +{{ r.points }} · {{ rarityLabel(r.match.rarity) }}
+          } @else if (r.guess === null && timed() && remaining() <= 0) {
+            Time's up
+          } @else {
+            Skipped
+          }
+        </h1>
+        <p class="muted">{{ r.text }}</p>
+
+        @if (r.match) {
+          <div class="yours">
+            <app-answer-card [item]="r.match" [points]="r.points" [highlight]="true" />
+          </div>
+          <dl class="facts">
+            <div class="fact">
+              <dt>Rank</dt>
+              <dd>
+                @if (r.rank) {
+                  <strong>#{{ r.rank }}</strong> <span class="muted">of {{ r.rankOf }}</span>
+                } @else if (r.answerKind === 'person' && !r.validCount) {
+                  <span class="muted">n/a</span>
+                } @else {
+                  <span class="muted">…</span>
+                }
+              </dd>
+            </div>
+            <div class="fact">
+              <dt>Total</dt>
+              <dd><strong>{{ total() }}</strong> <span class="muted">pts</span></dd>
+            </div>
+            @if (corrected(r)) {
+              <div class="fact wide">
+                <dt>Autocorrected</dt>
+                <dd><s class="muted">{{ r.guess }}</s> → {{ r.match.name }}</dd>
+              </div>
+            }
+          </dl>
+        } @else {
+          <p class="nothing">No points for this one. You'll see the best answers at the end.</p>
+        }
+
+        <button class="btn next" type="button" (click)="next()">
+          {{ isLastInRound() ? 'End of round ' + round() : 'Next question' }}
+        </button>
+      </section>
+    }
+  }
+
+  @case ('round') {
+    <section class="container page round rise" aria-labelledby="round-title">
+      <p class="kicker">{{ topic()?.label }}</p>
+      <h1 id="round-title" #roundHeading tabindex="-1">Round {{ round() }} complete</h1>
+      <p class="round-score"><span class="num">+{{ roundTotal() }}</span> <span class="muted">this round · {{ total() }} total</span></p>
+
+      <ol class="round-list">
+        @for (r of roundResults(); track $index) {
+          <li>
+            <span class="rq">{{ r.text }}</span>
+            <span class="ra">{{ r.match?.name ?? '—' }}</span>
+            <span class="rp">{{ r.points }}</span>
+          </li>
+        }
+      </ol>
+
+      <div class="round-actions">
+        @if (!exhausted()) {
+          <button class="btn" type="button" (click)="keepPlaying()">
+            <app-icon name="play" [size]="16" [filled]="true" [stroke]="0" /> Keep playing · Round {{ round() + 1 }}
+          </button>
+        } @else {
+          <p class="muted">That's every question for this topic.</p>
+        }
+        <button class="btn ghost" type="button" (click)="finish()">Finish and see answers</button>
+      </div>
+    </section>
+  }
+
+  @case ('next-round') {
+    <div class="container page" role="status"><p class="muted">Loading round {{ round() + 1 }}…</p></div>
+  }
+
+  @case ('saving') {
+    <div class="container page" role="status"><p class="muted">Saving…</p></div>
+  }
+}

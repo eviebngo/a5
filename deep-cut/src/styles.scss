@@ -1,0 +1,452 @@
+/* ───────────── Deep Cut theme ─────────────
+   Font: Poppins (Google Fonts) for everything.
+   Colors: plum-black surfaces with a single red accent, so posters and backdrops carry the color. */
+
+:root {
+  --bg: #0f0a14;
+  --bg-2: #17111e;
+  --bg-3: #221a2b;
+  --bg-4: #2d2337;
+  --line: rgb(255 255 255 / 8%);
+  --text: #f5f2f8;
+  --muted: #9b91a6;
+  --accent: #e5192e;
+  --accent-2: #ff4155;
+  --accent-grad: linear-gradient(180deg, #ff2e43 0%, #cf0f20 100%);
+  --good: #4ade80;
+  --bad: #ff7272;
+  --focus: #7cc4ff;
+
+  --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --nav-h: 68px;
+
+  color-scheme: dark;
+}
+
+/* High-contrast mode (Settings, or OS "increase contrast"). */
+html.high-contrast {
+  --bg: #000;
+  --bg-2: #000;
+  --bg-3: #0b0b0b;
+  --bg-4: #1a1a1a;
+  --line: #fff;
+  --text: #fff;
+  --muted: #e6e6e6;
+  --accent: #ff3347;
+  --accent-2: #ff6b7a;
+  --accent-grad: #d0001a;
+  --focus: #00e1ff;
+
+  .surface,
+  .poster,
+  .btn,
+  input,
+  select,
+  .chip {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+
+  .scrim {
+    background: rgb(0 0 0 / 85%) !important;
+  }
+}
+
+/* Large text: everything is sized in rem, so bumping the root scales the whole app. */
+html.large-text {
+  font-size: 118.75%;
+}
+
+/* Reduced motion (Settings, defaults to the OS preference). */
+html.reduced-motion *,
+html.reduced-motion *::before,
+html.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+a {
+  color: var(--text);
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+  border-radius: 10px;
+
+  &:focus {
+    top: 1rem;
+  }
+}
+
+.container {
+  width: min(1180px, 100% - 3rem);
+  margin-inline: auto;
+}
+
+@media (max-width: 720px) {
+  .container {
+    width: calc(100% - 2rem);
+  }
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.page {
+  padding-block: 1.5rem 4rem;
+}
+
+/* Section title with a quiet "View all"-style action on the right, like a streaming app row. */
+.row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+
+  h2 {
+    margin: 0;
+  }
+
+  a,
+  button {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 0.4rem 0;
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
+/* ───── Buttons ───── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0.7rem 1.6rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: #fff;
+  background: var(--accent-grad);
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px -8px rgb(229 25 46 / 55%);
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.15s;
+
+  &:hover {
+    filter: brightness(1.08);
+    color: #fff;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.ghost {
+    background: var(--bg-3);
+    box-shadow: none;
+    color: var(--text);
+
+    &:hover {
+      background: var(--bg-4);
+    }
+  }
+
+  &.small {
+    min-height: 42px;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.85rem;
+  }
+
+  &.danger {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--bad);
+    color: var(--bad);
+  }
+
+  &.block {
+    width: 100%;
+  }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  color: var(--text);
+  background: rgb(255 255 255 / 10%);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover {
+    background: rgb(255 255 255 / 18%);
+  }
+}
+
+/* ───── Surfaces ───── */
+.surface {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-3);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* Text tabs with a short red underline on the active one. */
+.tabs {
+  display: flex;
+  gap: 1.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+
+  button {
+    position: relative;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0.5rem 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &[aria-selected='true'],
+    &[aria-pressed='true'] {
+      color: var(--text);
+      font-weight: 500;
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 18px;
+        height: 3px;
+        border-radius: 3px;
+        background: var(--accent);
+      }
+    }
+  }
+}
+
+.chip {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--bg-3);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &[aria-pressed='true'],
+  &[aria-checked='true'] {
+    color: #fff;
+    background: var(--accent);
+  }
+}
+
+/* Horizontal poster rows that scroll sideways (snap on touch). */
+.scroller {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--col, 150px);
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0 0 0.5rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg-4) transparent;
+
+  > * {
+    scroll-snap-align: start;
+  }
+}
+
+/* ───── Forms ───── */
+label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+input[type='text'],
+input[type='search'],
+select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-3);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+
+  &::placeholder {
+    color: var(--muted);
+  }
+
+  &:focus {
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: fade-up 0.35s ease both;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-3) 0%, var(--bg-4) 50%, var(--bg-3) 100%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}

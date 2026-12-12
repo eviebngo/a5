@@ -1,0 +1,157 @@
+.narrow {
+  max-width: 720px;
+}
+
+.sub {
+  margin: -0.3rem 0 0;
+  font-size: 0.88rem;
+}
+
+.saved {
+  min-height: 1.5em;
+  margin: 0.4rem 0 0.8rem;
+  font-size: 0.82rem;
+  color: var(--good);
+}
+
+.group {
+  margin: 0 0 1.25rem;
+  min-width: 0;
+}
+
+h2,
+legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+
+  & + * {
+    clear: both;
+  }
+}
+
+label[for='name'] {
+  display: block;
+  margin-bottom: 0.4rem;
+
+  .muted {
+    font-weight: 400;
+  }
+}
+
+.help {
+  font-size: 0.82rem;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.6rem;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.8rem 1rem;
+  background: var(--bg-3);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 400;
+
+  &.on {
+    border-color: var(--accent);
+    background: rgb(229 25 46 / 12%);
+  }
+
+  &:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+}
+
+.opt-label {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.opt-note {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.toggles {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li + li {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.9rem 0;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.sw-label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.desc {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.track {
+  flex: 0 0 auto;
+  width: 50px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-4);
+  transition: background 0.2s;
+}
+
+.knob {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+
+.switch[aria-checked='true'] {
+  .track {
+    background: var(--accent);
+  }
+
+  .knob {
+    transform: translateX(20px);
+  }
+}

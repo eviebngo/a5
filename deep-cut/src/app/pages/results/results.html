@@ -1,0 +1,85 @@
+<div class="container page">
+  @if (game() === undefined) {
+    <p role="status" class="muted">Loading…</p>
+  } @else if (game() === null) {
+    <div class="center">
+      <h1 id="page-title" tabindex="-1">Game not found</h1>
+      <p class="muted">This game isn't in your history. It may have been deleted.</p>
+      <a class="btn" routerLink="/">Back to home</a>
+    </div>
+  } @else {
+    @let g = game()!;
+    <section class="summary rise" aria-labelledby="page-title">
+      <div class="art">
+        @if (g.topic.backdrop || g.topic.image) {
+          <img [src]="g.topic.backdrop || g.topic.image" alt="" />
+        }
+        <div class="fade"></div>
+      </div>
+      <div class="summary-body">
+        <p class="kicker">{{ g.daily ? "Today's topic" : 'Results' }} · {{ g.playedAt | date: 'MMM d, y' }}</p>
+        <h1 id="page-title" tabindex="-1">{{ g.topic.label }}</h1>
+        <p class="score"><span class="num">{{ g.total }}</span> <span class="of">/ {{ maxScore() }}</span></p>
+        <p class="verdict">{{ verdict() }}</p>
+        <div class="actions">
+          <a class="btn" [routerLink]="['/play']" [queryParams]="playAgainParams()"><app-icon name="replay" [size]="18" /> Play again</a>
+          <button class="btn ghost" type="button" (click)="share()"><app-icon name="share" [size]="18" /> Copy results</button>
+          <a class="btn ghost" routerLink="/">New topic</a>
+        </div>
+        <p class="copied" role="status">{{ copied() }}</p>
+      </div>
+    </section>
+
+    @for (rd of rounds(); track rd.round) {
+      <section class="round-block" [attr.aria-labelledby]="'round-' + rd.round">
+        <div class="row-head">
+          <h2 [id]="'round-' + rd.round">{{ rounds().length > 1 ? 'Round ' + rd.round : 'Your answers' }}</h2>
+          <span class="muted round-total">{{ rd.total }} pts</span>
+        </div>
+        <ol class="prompts">
+          @for (it of rd.items; track it.n) {
+            @let r = it.r;
+            <li class="surface">
+              <div class="prompt-head">
+                <span class="n">{{ it.n }}</span>
+                <h3 class="prompt-text">{{ r.text }}</h3>
+                <span class="pts" [class.zero]="!r.points">{{ r.points }}<span> pts</span></span>
+              </div>
+              <div class="grid">
+                <div>
+                  <h4 class="col-title">
+                    You said
+                    @if (r.rank) {
+                      <span class="rank">#{{ r.rank }} of {{ r.rankOf }}</span>
+                    }
+                  </h4>
+                  @if (r.match) {
+                    <app-answer-card [item]="r.match" [highlight]="true" />
+                  } @else {
+                    <p class="none">{{ r.guess === null ? 'No answer' : r.guess }}</p>
+                  }
+                </div>
+                <div>
+                  <h4 class="col-title">Most common answers</h4>
+                  <ul class="stack">
+                    @for (c of r.reveal.obvious; track c.id) {
+                      <li><app-answer-card [item]="c" /></li>
+                    }
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="col-title">Deeper answers</h4>
+                  <ul class="stack">
+                    @for (c of r.reveal.deep; track c.id) {
+                      <li><app-answer-card [item]="c" /></li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  }
+</div>

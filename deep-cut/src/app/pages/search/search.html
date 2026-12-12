@@ -1,0 +1,75 @@
+<div class="container page narrow">
+  <h1 id="page-title" tabindex="-1">Pick a topic</h1>
+
+  <section aria-labelledby="any-title" class="block">
+    <h2 id="any-title" class="visually-hidden">Search TMDB</h2>
+    <div class="search-box">
+      <app-icon name="search" [size]="20" />
+      <label for="topic-search" class="visually-hidden">Search for an actor, director or movie</label>
+      <input
+        id="topic-search"
+        type="search"
+        autocomplete="off"
+        placeholder="Actor, director or movie"
+        [(ngModel)]="query"
+        (ngModelChange)="onQuery($event)"
+        aria-describedby="search-status"
+      />
+    </div>
+    <p id="search-status" class="status" aria-live="polite">
+      @if (searching()) {
+        Searching…
+      } @else if (searched() && query.trim().length >= 2) {
+        {{ hits().length ? hits().length + ' results' : 'No results. Check the spelling?' }}
+      }
+    </p>
+
+    @if (hits().length) {
+      <ul class="hits" aria-label="Results">
+        @for (h of hits(); track h.kind + h.id) {
+          <li>
+            <a [routerLink]="['/play']" [queryParams]="{ kind: h.kind, id: h.id }" class="hit">
+              <span class="thumb" [class.round]="h.kind === 'person'">
+                @if (h.image) {
+                  <img [src]="h.image" alt="" width="46" height="69" />
+                }
+              </span>
+              <span class="text">
+                <span class="hit-name">{{ h.name }}</span>
+                <span class="hit-detail">{{ h.detail }}</span>
+              </span>
+              <app-icon name="chevron" [size]="18" />
+            </a>
+          </li>
+        }
+      </ul>
+    } @else if (!query) {
+      <p class="muted hint">
+        Pick a person and you'll get questions about their filmography. Pick a movie and you'll get its cast and crew.
+      </p>
+    }
+  </section>
+
+  <section class="surface block" aria-labelledby="genre-title">
+    <h2 id="genre-title">Or play a genre and decade</h2>
+
+    <h3 class="label" id="genre-label">Genre</h3>
+    <div class="chips" role="radiogroup" aria-labelledby="genre-label">
+      @for (g of genres; track g.id) {
+        <button type="button" role="radio" class="chip" [attr.aria-checked]="genreId() === g.id" (click)="genreId.set(g.id)">{{ g.name }}</button>
+      }
+    </div>
+
+    <h3 class="label" id="decade-label">Decade</h3>
+    <div class="chips" role="radiogroup" aria-labelledby="decade-label">
+      @for (d of decades; track d) {
+        <button type="button" role="radio" class="chip" [attr.aria-checked]="decade() === d" (click)="decade.set(d)">{{ d }}s</button>
+      }
+    </div>
+
+    <button class="btn block go" type="button" (click)="playGenre()">
+      <app-icon name="play" [size]="16" [filled]="true" [stroke]="0" />
+      Play {{ decade() }}s {{ genreName() }}
+    </button>
+  </section>
+</div>

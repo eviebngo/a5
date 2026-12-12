@@ -1,0 +1,112 @@
+<div class="container page">
+  <header class="greet">
+    <div>
+      <p class="hello">{{ greeting() }}</p>
+      <h1 id="page-title" tabindex="-1">Name the movies nobody else will.</h1>
+    </div>
+    <a class="icon-btn search-btn" routerLink="/search" aria-label="Search for a topic">
+      <app-icon name="search" />
+    </a>
+  </header>
+
+  @if (!hasToken) {
+    <div class="surface notice" role="alert">
+      <strong>TMDB token missing.</strong>
+      Add your API Read Access Token to <code>src/app/core/tmdb.config.ts</code> and restart <code>ng serve</code>.
+    </div>
+  }
+
+  <!-- Featured carousel: today's topic first, then the next few days' picks. -->
+  <section class="featured" aria-labelledby="featured-title">
+    <h2 id="featured-title" class="visually-hidden">Featured topics</h2>
+    <ul class="carousel" #carousel (scroll)="onScroll(carousel)">
+      @for (t of features; track t.query; let i = $index) {
+        <li class="slide" [attr.aria-label]="(i === 0 ? 'Today: ' : 'Coming up: ') + t.label">
+          <a class="slide-link" [routerLink]="['/play']" [queryParams]="topicParams(t, i === 0)">
+            <div class="backdrop" [class.skeleton]="!artFor(i)">
+              @if (artFor(i)?.backdrop) {
+                <img [src]="artFor(i)!.backdrop" alt="" [attr.loading]="i === 0 ? 'eager' : 'lazy'" width="1280" height="720" />
+              }
+            </div>
+            <div class="scrim">
+              <span class="badge">{{ i === 0 ? "Today's topic" : 'Up next' }}</span>
+              <span class="slide-title">{{ t.label }}</span>
+              <span class="slide-meta">{{ artFor(i)?.meta || t.blurb }}</span>
+              @if (i === 0) {
+                <span class="slide-cta">
+                  @if (todaysGame(); as g) {
+                    <app-icon name="check" [size]="18" /> You scored {{ g.total }}. Play again
+                  } @else {
+                    <app-icon name="play" [size]="16" [filled]="true" [stroke]="0" /> Play today's game
+                  }
+                </span>
+              }
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+    <div class="dots" role="group" aria-label="Featured slides">
+      @for (t of features; track t.query; let i = $index) {
+        <button type="button" class="dot" [class.on]="slide() === i" [attr.aria-label]="'Show ' + t.label" [attr.aria-pressed]="slide() === i" (click)="goTo(i)"></button>
+      }
+    </div>
+  </section>
+
+  <div class="tabs" role="group" aria-label="Filter topics">
+    @for (t of tabs; track t.id) {
+      <button type="button" [attr.aria-pressed]="tab() === t.id" (click)="selectTab(t.id)">{{ t.label }}</button>
+    }
+  </div>
+
+  @if (tab() === 'all' && recent().length) {
+    <section class="row" aria-labelledby="recent-title">
+      <div class="row-head">
+        <h2 id="recent-title">Play again</h2>
+        <a routerLink="/history">View all</a>
+      </div>
+      <ul class="scroller recent">
+        @for (g of recent(); track g.id) {
+          <li>
+            <a class="recent-card" [routerLink]="['/play']" [queryParams]="{ kind: g.topic.kind, id: g.topic.id }">
+              <div class="recent-art">
+                @if (g.topic.backdrop || g.topic.image) {
+                  <img [src]="g.topic.backdrop || g.topic.image" alt="" loading="lazy" />
+                }
+                <span class="score-bar" aria-hidden="true"><span [style.width.%]="(g.best / g.max) * 100"></span></span>
+              </div>
+              <span class="recent-title">{{ g.topic.label }}</span>
+              <span class="recent-meta">Best: {{ g.best }} pts</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @for (shelf of shelves(); track shelf.id) {
+    <section class="row" [attr.aria-labelledby]="'shelf-' + shelf.id">
+      <div class="row-head">
+        <h2 [id]="'shelf-' + shelf.id">{{ shelf.title }}</h2>
+        @if (tab() === 'all') {
+          <button type="button" (click)="selectTab(shelf.tab)">View all<span class="visually-hidden"> {{ shelf.title }}</span></button>
+        }
+      </div>
+      <ul class="scroller" [class.grid]="tab() !== 'all'">
+        @for (t of shelf.topics; track t.query) {
+          <li><app-poster-card [topic]="t" /></li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="row">
+    <a class="surface custom" routerLink="/search">
+      <span>
+        <strong>Pick your own topic</strong>
+        <span class="muted">Any actor, director or movie on TMDB, or a genre and decade.</span>
+      </span>
+      <app-icon name="chevron" />
+    </a>
+  </section>
+</div>

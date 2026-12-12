@@ -1,0 +1,97 @@
+<div class="container page">
+  <h1 id="page-title" tabindex="-1">History</h1>
+  <p class="visually-hidden" role="status">{{ status() }}</p>
+
+  @if (!games().length) {
+    <div class="empty">
+      <h2>No games yet</h2>
+      <p class="muted">Finished games are saved on this device, so they'll still be here after you close the tab.</p>
+      <a class="btn" routerLink="/">Play a game</a>
+    </div>
+  } @else {
+    @let s = stats();
+    <section aria-labelledby="stats-title">
+      <h2 id="stats-title" class="visually-hidden">Your stats</h2>
+      <ul class="tiles">
+        <li class="tile"><span class="big">{{ s.played }}</span><span class="cap">Games played</span></li>
+        <li class="tile"><span class="big">{{ s.best?.total ?? 0 }}</span><span class="cap">Best score</span></li>
+        <li class="tile"><span class="big">{{ s.accuracy * 100 | number: '1.0-0' }}%</span><span class="cap">Questions answered</span></li>
+        <li class="tile"><span class="big">{{ s.avgPerAnswer | number: '1.0-0' }}</span><span class="cap">Avg points per answer</span></li>
+        <li class="tile"><span class="big">{{ s.deepCuts }}</span><span class="cap">Deep cuts</span></li>
+      </ul>
+      @if (s.deepest?.match; as m) {
+        <p class="deepest muted">Your most obscure answer: <strong>{{ m.name }}</strong> ({{ s.deepest!.text }})</p>
+      }
+    </section>
+
+    @if (recent().length > 1) {
+      <section class="surface chart-panel" aria-labelledby="chart-title">
+        <div class="row-head"><h2 id="chart-title">Last {{ recent().length }} games</h2></div>
+        <!-- Real table for screen readers, drawn as a bar chart visually. -->
+        <table class="chart">
+          <caption class="visually-hidden">Score for each of your last {{ recent().length }} games, oldest first.</caption>
+          <thead class="visually-hidden">
+            <tr><th scope="col">Topic</th><th scope="col">Score</th></tr>
+          </thead>
+          <tbody>
+            @for (g of recent(); track g.id; let lastBar = $last) {
+              <tr>
+                <th scope="row"><span class="bar-label">{{ g.topic.label }}</span></th>
+                <td>
+                  <span class="bar" [class.latest]="lastBar" [style.--h]="g.total / chartMax()"><span class="val">{{ g.total }}</span></span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    <section aria-labelledby="list-title">
+      <div class="row-head">
+        <h2 id="list-title">All games</h2>
+      </div>
+      <div class="tabs" role="group" aria-label="Filter by topic type">
+        @for (f of filters; track f) {
+          <button type="button" [attr.aria-pressed]="filter() === f" (click)="filter.set(f)">
+            {{ f === 'all' ? 'All' : kindLabel[f] }}
+          </button>
+        }
+      </div>
+
+      <ul class="games">
+        @for (g of shown(); track g.id) {
+          <li class="game">
+            <a class="game-link" [routerLink]="['/results', g.id]">
+              <span class="thumb">
+                @if (g.topic.backdrop || g.topic.image) {
+                  <img [src]="g.topic.backdrop || g.topic.image" alt="" loading="lazy" />
+                }
+              </span>
+              <span class="text">
+                <span class="title">{{ g.topic.label }}</span>
+                <span class="meta">{{ g.results.length }} questions · {{ kindLabel[g.topic.kind] }}{{ g.daily ? " · Today's topic" : '' }} · {{ g.playedAt | date: 'MMM d, h:mm a' }}</span>
+              </span>
+              <span class="score">{{ g.total }}<span class="visually-hidden"> points</span></span>
+            </a>
+            <button type="button" class="del" (click)="remove(g)" [attr.aria-label]="'Delete ' + g.topic.label + ' game'">
+              <app-icon name="trash" [size]="18" />
+            </button>
+          </li>
+        } @empty {
+          <li class="muted">No games of that type yet.</li>
+        }
+      </ul>
+
+      <div class="clear">
+        @if (!confirmingClear()) {
+          <button type="button" class="btn danger small" (click)="confirmingClear.set(true)">Clear history</button>
+        } @else {
+          <p role="alert">Delete all {{ games().length }} games? This can't be undone.</p>
+          <button type="button" class="btn danger small" (click)="clearAll()">Delete all</button>
+          <button type="button" class="btn ghost small" (click)="confirmingClear.set(false)">Cancel</button>
+        }
+      </div>
+    </section>
+  }
+</div>

@@ -481,3 +481,9 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# TMDB credentials (copy tmdb.config.example.ts)
+deep-cut/src/app/core/tmdb.config.ts
+
+# Submission zip
+a5-submission.zip

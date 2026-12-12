@@ -1,0 +1,50 @@
+<div class="container page narrow">
+  <h1 id="page-title" tabindex="-1">Settings</h1>
+  <p class="muted sub">Saved on this device automatically.</p>
+  <p class="saved" role="status">{{ status() }}</p>
+
+  <section class="surface group" aria-labelledby="profile-title">
+    <h2 id="profile-title">Profile</h2>
+    <label for="name">Your first name <span class="muted">(optional, used in the greeting)</span></label>
+    <input id="name" type="text" autocomplete="given-name" maxlength="30" [value]="s().name" (change)="setName($any($event.target).value)" />
+  </section>
+
+  <fieldset class="surface group">
+    <legend>Time per question</legend>
+    <p class="muted help">Choose more time or no timer if you read slowly, use a switch device or a screen reader, or just want to play without a clock.</p>
+    <div class="options">
+      @for (o of timerOptions; track o.value) {
+        <label class="option" [class.on]="s().timerSeconds === o.value">
+          <input type="radio" name="timer" [value]="o.value" [checked]="s().timerSeconds === o.value" (change)="setTimer(o.value)" />
+          <span class="opt-label">{{ o.label }}</span>
+          <span class="opt-note">{{ o.note }}</span>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="surface group">
+    <legend>Accessibility</legend>
+    <ul class="toggles">
+      @for (t of toggles; track t.key) {
+        <li>
+          <button
+            type="button"
+            role="switch"
+            class="switch"
+            [attr.aria-checked]="!!s()[t.key]"
+            (click)="toggle(t.key, t.label)"
+          >
+            <span class="sw-text">
+              <span class="sw-label">{{ t.label }}</span>
+              <span class="desc" [id]="'desc-' + t.key">{{ t.desc }}</span>
+            </span>
+            <span class="track" aria-hidden="true"><span class="knob"></span></span>
+          </button>
+        </li>
+      }
+    </ul>
+  </fieldset>
+
+  <button type="button" class="btn ghost small" (click)="reset()">Reset to defaults</button>
+</div>
