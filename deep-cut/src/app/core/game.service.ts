@@ -277,7 +277,8 @@ export class GameService {
     };
 
     const directors: Factory = async () => {
-      const films = await Promise.all(top.slice(0, 10).map((m) => this.tmdb.movie(m.id)));
+      // Their 30 most-rated films (not just the top 10, which missed directors like Ron Howard for Tom Hanks).
+      const films = await Promise.all(top.slice(0, 30).map((m) => this.tmdb.movie(m.id)));
       const seen = new Map<number, { person: TmdbPerson; weight: number; films: string[] }>();
       for (const f of films) {
         for (const d of f.credits.crew.filter((c) => c.job === 'Director' && c.id !== p.id)) {
